@@ -1,7 +1,7 @@
 // Garde une copie des fichiers du site, pour que la borne démarre sans internet.
 // Le réseau passe d'abord (mises à jour immédiates), la copie sert s'il ne répond pas.
 // Changer ce numéro à chaque mise en ligne.
-const CACHE = 'photobooth-3';
+const CACHE = 'photobooth-4';
 const FICHIERS = [
   './', 'index.html', 'admin.html', 'diaporama.html', 'photo.html', 'essai_camera.html', 'manifest.webmanifest',
   'css/commun.css', 'css/borne.css', 'css/admin.css',

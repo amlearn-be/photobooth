@@ -75,6 +75,8 @@ async function jetonCourant() {
 // ---------------------------------------------------------------- requête
 
 async function requete(chemin, { methode = 'GET', corps, entetes = {}, delai = 20000, anonyme = false } = {}) {
+  // Sans compte, la clé publique va aussi dans Authorization, comme dans la bibliothèque de Supabase.
+  // Leur documentation conseille apikey seul : essayé sur le vrai projet, les deux marchent.
   const jeton = anonyme ? CONFIG.clePublique : await jetonCourant();
   const h = { apikey: CONFIG.clePublique, Authorization: `Bearer ${jeton}`, ...entetes };
   const options = { method: methode, headers: h, cache: 'no-store', signal: AbortSignal.timeout(delai) };

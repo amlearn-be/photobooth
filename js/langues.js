@@ -79,7 +79,7 @@ const TEXTES = {
     retour_efface: (s) => `Sans réponse, la photo sera effacée dans ${s} s`,
 
     info_effacer: (secondes) => `Si vous choisissez « Ne pas garder », ou si vous ne touchez plus l’écran pendant ${secondes} secondes avant de choisir, la photo est effacée aussitôt et n’est envoyée nulle part.`,
-    info_garder: 'Si vous la gardez, elle est enregistrée sur cette borne, puis envoyée sur un serveur (Supabase, région européenne). La page est hébergée par GitHub.',
+    info_garder: 'Si vous la gardez, elle est enregistrée sur cette borne, puis envoyée sur un serveur situé en Allemagne (Supabase). La page est hébergée par GitHub.',
     info_lien: (qr) => (qr ? 'Toute personne qui possède le lien ou le code QR de votre photo peut la voir.' : 'Toute personne qui possède le lien de votre photo peut la voir. Cette borne ne le donne pas : demandez votre photo à l’organisateur.'),
     info_airdrop: 'Par AirDrop, elle va directement de cet iPad à votre iPhone. Si un code est demandé, vous restez 30 jours dans la liste « Autres contacts connus » de cet iPad.',
     info_organisateur: 'L’organisateur peut voir et télécharger toutes les photos gardées.',
@@ -177,7 +177,7 @@ const TEXTES = {
     retour_efface: (s) => `Without an answer, the photo will be deleted in ${s} s`,
 
     info_effacer: (secondes) => `If you choose “Don’t keep”, or do not touch the screen for ${secondes} seconds before choosing, the photo is deleted immediately and sent nowhere.`,
-    info_garder: 'If you keep it, it is saved on this booth, then sent to a server (Supabase, European region). The page is hosted by GitHub.',
+    info_garder: 'If you keep it, it is saved on this booth, then sent to a server in Germany (Supabase). The page is hosted by GitHub.',
     info_lien: (qr) => (qr ? 'Anyone with the link or the QR code of your photo can see it.' : 'Anyone with the link of your photo can see it. This booth does not give it out: ask the organiser for your photo.'),
     info_airdrop: 'By AirDrop, it goes straight from this iPad to your iPhone. If a code is requested, you stay in this iPad’s “Other Known” contacts for 30 days.',
     info_organisateur: 'The organiser can see and download every photo that is kept.',

@@ -91,7 +91,9 @@ $('#vue-connexion').addEventListener('submit', async (e) => {
     $('#motdepasse').value = '';
     await entrer();
   } catch (erreur) {
-    message.textContent = erreur.statut === 400 ? 'Adresse ou mot de passe incorrect.' : expliquer(erreur);
+    // Supabase répond 400 dans les deux cas : le mot de passe peut être juste et le compte pas encore confirmé.
+    if (erreur.corps?.error_code === 'email_not_confirmed') message.textContent = 'Ce compte n’est pas confirmé (voir le dépannage du guide d’installation).';
+    else message.textContent = erreur.statut === 400 ? 'Adresse ou mot de passe incorrect.' : expliquer(erreur);
   }
 });
 $('#deconnexion').addEventListener('click', () => afficherConnexion());

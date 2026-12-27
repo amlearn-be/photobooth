@@ -2,7 +2,9 @@
 // Ces trois valeurs sont publiques par nature. N'écrivez JAMAIS ici la clé secrète
 // (sb_secret_... ou service_role) ni un mot de passe.
 export const CONFIG = {
-  urlSupabase: '',  // exemple : https://abcdefgh.supabase.co
-  clePublique: '',  // clé « publishable » (sb_publishable_...) ou ancienne clé « anon »
+  // Exemple : https://abcdefgh.supabase.co
+  urlSupabase: 'https://dpnzcegesiqyyzbgoqwl.supabase.co',
+  // Clé « publishable » : sb_publishable_... (l'ancienne clé « anon » est retirée début 2027)
+  clePublique: 'sb_publishable_oRJzCC6e4CO0um644EB7uA_0j05RD3t',
   urlSite: '',      // exemple : https://photo.mondomaine.be  (vide : l'adresse de la page ouverte)
 };
