@@ -1,0 +1,320 @@
+/* Tout est en rem : la borne entière grandit avec l'écran, de la tablette au grand moniteur.
+   100dvh : la hauteur vraiment visible. Sur iPad, 100vh compterait aussi la barre de Safari. */
+html:has(body.borne) { font-size: clamp(15px, 2.2vmin, 28px); }
+html:has(body.borne), body.borne { overscroll-behavior: none; } /* sur tablette, tirer la page vers le bas la rechargerait */
+body.borne {
+  --marge: clamp(1.5rem, 4vw, 4.5rem);
+  --colonne: clamp(23rem, 34vw, 31rem); /* colonne des actions, à droite de la photo prise */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Safari (iPad) demande encore le préfixe ; pas de sélection ni de menu à l'appui long. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x pan-y; /* pas de zoom au doigt : l'invité suivant trouverait l'écran grossi */
+}
+body.borne input { -webkit-user-select: text; user-select: text; }
+.borne main { flex: 1; min-height: 0; display: flex; }
+.ecran { flex: 1; min-width: 0; overflow: auto; }
+.borne h1, .borne h2 { text-wrap: balance; margin: 0; }
+.borne button:active { transform: scale(.98); }
+button.grand { font-size: 1.2rem; min-height: 3.6rem; padding: .7rem 1.4rem; border-radius: .7rem; }
+.ligne { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+
+/* ---------------------------------------------------------------- relier la borne */
+#ecran-liaison { display: flex; padding: 1.5rem; }
+#ecran-liaison h1 { margin-bottom: 1.4rem; }
+#ecran-liaison .ligne { flex-wrap: nowrap; align-items: stretch; }
+#ecran-liaison .ligne button { padding-inline: 1.6rem; }
+#ecran-liaison .suite { display: grid; gap: .6rem; border-top: 1px solid var(--filet); margin-top: 1.8rem; padding-top: 1.6rem; }
+#code { flex: 1; min-width: 0; height: 3.2rem; font-family: ui-monospace, Consolas, monospace; font-size: 1.4rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* ---------------------------------------------------------------- accueil : le texte d'un côté, le mur de photos de l'autre */
+.accueil { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.propos { display: flex; flex-direction: column; min-width: 0; padding: 2.2rem var(--marge) 3rem; }
+.logo { height: clamp(3.4rem, 10vh, 5.6rem); width: auto; }
+.logo.logo-importe { max-width: min(20rem, 60vw); }
+/* Sans logo, ce mot garde un endroit à toucher pour les réglages. */
+#sans-logo { font-family: var(--police-titre); font-size: 1.3rem; font-weight: 700; color: var(--texte-2); }
+/* Le logo ouvre les réglages, sans avoir l'air d'un bouton pour l'invité. */
+.borne .bouton-logo, .borne .bouton-logo:hover { align-self: flex-start; background: none; border-color: transparent; padding: 0; cursor: default; }
+.presentation { container-type: inline-size; margin-block: auto; padding-top: 1.2rem; display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; }
+.presentation > * { animation: monter .6s var(--elan) backwards; }
+/* Le nom remplit la colonne sans couper un mot ni dépasser deux lignes. --signes et --mot (le plus long) : borne.js. */
+#titre {
+  font-size: clamp(1.9rem, 5vw, 4rem);
+  font-size: clamp(1.9rem, min(100cqw / (var(--mot, 10) * .64), 190cqw / (var(--signes, 20) * .6)), min(5.4rem, 14vh));
+  line-height: 1.05;
+  letter-spacing: -.024em;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.soustitre { font-size: 1.45rem; line-height: 1.35; margin: 0; color: var(--texte-2); }
+.faits { display: flex; flex-wrap: wrap; gap: .35rem 1.6rem; margin: 0; font-size: 1.1rem; }
+.faits span { display: inline-flex; align-items: center; gap: .5rem; }
+.faits .icone { color: var(--lien); }
+.soustitre:empty, .faits:empty, #effacee:empty { display: none; }
+.principal.geant { font-size: 1.85rem; gap: .9rem; padding: 1.05rem 2.8rem 1.05rem 2.4rem; border-radius: .95rem; margin: .9rem 0 .2rem; }
+.annonce { margin: 0; color: var(--texte-2); max-width: 36rem; }
+.annonce.clos { color: var(--texte); font-size: 1.3rem; font-weight: 600; margin-top: .6rem; }
+.effacee { margin: 0; font-weight: 600; }
+
+.vitrine { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.4rem; padding: 2.2rem; }
+.langues { position: absolute; top: 1.8rem; right: 1.8rem; z-index: 2; display: flex; gap: .15rem; border-radius: .7rem; background: var(--surface); padding: .2rem; box-shadow: var(--ombre-douce); }
+.langues button { border: 0; border-radius: .5rem; background: none; min-height: 2.7rem; min-width: 3.3rem; padding: .2rem .6rem; }
+.langues button[aria-pressed="true"] { background: var(--texte); color: var(--fond); }
+/* Les vrais cadres de l'événement, posés comme deux tirages. cqw et cqh : la place réellement libre sur le mur. */
+.exemple { container-type: size; position: relative; min-height: 0; }
+.exemple canvas {
+  --b: min(100cqw, 118cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--b) * .72);
+  height: auto;
+  border-radius: 2px;
+  box-shadow: var(--ombre-tirage);
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--angle));
+  animation: poser .8s var(--elan) backwards;
+}
+.exemple canvas:first-child { --dx: calc(var(--b) * -.13); --dy: calc(var(--b) * -.12); --angle: -4deg; }
+.exemple canvas:last-child { --dx: calc(var(--b) * .13); --dy: calc(var(--b) * .13); --angle: 3deg; animation-delay: .12s; }
+.exemple canvas:only-child { --dx: 0px; --dy: 0px; --angle: -2deg; width: calc(var(--b) * .92); animation-delay: 0s; }
+@keyframes poser { from { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 1.6rem)) rotate(calc(var(--angle) * 2.4)) scale(1.05); } }
+.partenaires { justify-self: center; background: #fff; color: #2B3A5C; border-radius: .8rem; padding: .7rem 1.6rem .9rem; box-shadow: var(--ombre-douce); }
+.partenaires p { margin: 0 0 .5rem; font-size: .85rem; text-align: center; }
+.partenaires > div { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: center; justify-content: center; }
+.partenaires canvas { height: clamp(2rem, 6vh, 3.2rem); width: auto; max-width: 11rem; object-fit: contain; }
+
+/* ---------------------------------------------------------------- étapes : « Annuler », le titre et le contenu ne changent jamais de place */
+.etape {
+  --tete: 8.6rem; /* hauteur prise par l'en-tête et les marges, pour dimensionner le contenu */
+  --cote: clamp(1rem, 2.4vw, 2.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3rem;
+  padding: 1.4rem var(--cote) 2.4rem;
+}
+.tete-etape { flex: none; width: 100%; min-height: 3.4rem; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: center; }
+.annuler { justify-self: start; min-height: 3.2rem; padding-inline: 1.1rem 1.3rem; }
+.borne .titre-etape { margin: 0; font-family: var(--police-titre); font-size: 2.1rem; font-weight: 700; line-height: 1.15; letter-spacing: -.012em; text-align: center; text-wrap: balance; }
+.corps { flex: none; margin-block: auto; animation: monter .45s var(--elan); }
+
+/* Choix : des cartes dont l'image remplit le haut. Le nombre de colonnes suit le nombre de propositions. */
+.propositions {
+  --colonnes: 2;
+  --lignes: 1;
+  --legende: 3.6rem; /* place du nom sous l'image */
+  --bord-image: 1.1rem;
+  --ecart: 1.3rem;
+  --l: min(
+    calc((100vw - 2 * var(--cote) - (var(--colonnes) - 1) * var(--ecart)) / var(--colonnes) - 2 * var(--bord-image) - 2px),
+    calc(((100dvh - var(--tete) - (var(--lignes) - 1) * var(--ecart)) / var(--lignes) - var(--legende) - 2 * var(--bord-image) - 2px) * 1.3333),
+    33rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ecart);
+  max-width: calc(var(--colonnes) * (var(--l) + 2 * var(--bord-image) + 2px) + (var(--colonnes) - 1) * var(--ecart) + 2px);
+}
+.propositions[data-nombre="3"] { --colonnes: 3; }
+.propositions[data-nombre="4"] { --lignes: 2; }
+.propositions[data-nombre="5"], .propositions[data-nombre="6"] { --colonnes: 3; --lignes: 2; }
+.propositions button { display: block; padding: 0; overflow: hidden; border: 0; border-radius: var(--rayon-grand); box-shadow: var(--ombre-douce); text-align: left; }
+.propositions .mur { display: block; padding: var(--bord-image); }
+.propositions canvas { display: block; width: var(--l); height: auto; border-radius: 2px; box-shadow: 0 1px 2px rgb(var(--ombre) / .25), 0 .4rem 1rem rgb(var(--ombre) / .18); }
+.propositions .nom { display: flex; align-items: center; min-height: var(--legende); padding: .3rem var(--bord-image); font-size: 1.2rem; line-height: 1.2; }
+#choix-formats { --legende: 5.6rem; }
+#choix-formats .nom { gap: .9rem; font-size: 1.6rem; font-weight: 700; }
+#choix-formats .nom .icone { color: var(--lien); }
+#choix-formats small { display: block; margin-top: .15rem; font-size: 1.05rem; font-weight: 400; color: var(--texte-2); }
+@media (hover: hover) {
+  .propositions button:not(:disabled):hover { background: var(--surface); box-shadow: 0 0 0 2px var(--lien), var(--ombre-tirage); }
+}
+
+/* Prise de vue. --ratio (borne.js) est la forme exacte que la photo aura dans le cadre choisi. */
+.prise {
+  --ratio: 1.3333;
+  --h: min(calc(100dvh - var(--tete)), calc((100vw - 2 * var(--cote)) / var(--ratio)));
+  display: flex;
+  gap: .8rem;
+}
+.prise:has(.vignettes:not(:empty)) { --h: min(calc(100dvh - var(--tete)), calc((100vw - 2 * var(--cote)) / var(--ratio) / 1.26)); }
+.viseur { position: relative; flex: none; height: var(--h); aspect-ratio: var(--ratio); border-radius: var(--rayon-grand); overflow: hidden; background: #0B141C; box-shadow: var(--ombre-tirage); }
+.viseur video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+/* En haut et au centre : les visages restent libres, et le regard monte vers la webcam. L'anneau se vide en une seconde. */
+@property --tour { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.decompte {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  width: 8.4rem;
+  height: 8.4rem;
+  margin-left: -4.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(8 16 24 / .68);
+  color: #fff;
+  font-size: 4.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+.decompte:empty { display: none; }
+.decompte::before {
+  content: '';
+  position: absolute;
+  inset: .4rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--halo) var(--tour), rgb(255 255 255 / .2) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - .5rem), #000 calc(100% - .44rem));
+  mask: radial-gradient(farthest-side, transparent calc(100% - .5rem), #000 calc(100% - .44rem));
+}
+.decompte.bat::before { animation: tour 1s linear forwards; }
+@keyframes tour { from { --tour: 360deg; } to { --tour: 0deg; } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.eclair { animation: eclair .6s ease-out; }
+@keyframes eclair { from { opacity: 1; } to { opacity: 0; } }
+/* Quatre places dès le départ, à la hauteur du viseur : l'invité voit où il en est, et rien ne bouge en cours de route. */
+.vignettes { display: grid; align-content: space-between; width: calc((var(--h) - 2.4rem) / 4 * var(--ratio)); }
+.vignettes:empty { display: none; }
+.vignettes span { display: grid; place-items: center; aspect-ratio: var(--ratio); border-radius: .6rem; overflow: hidden; background: var(--doux); color: var(--texte-2); font-size: 1.6rem; font-weight: 700; }
+.vignettes .en-cours { background: var(--surface); color: var(--texte); box-shadow: inset 0 0 0 .22rem var(--lien); }
+.vignettes canvas { width: 100%; height: 100%; object-fit: cover; }
+/* Caméra en panne : le viseur, vide, laisse la place au message et aux boutons. */
+.secours, .etape > .icone { display: none; }
+.en-panne .prise { display: none; }
+.en-panne .tete-etape { display: contents; }
+.en-panne .annuler { align-self: flex-start; }
+.en-panne > .icone { display: block; order: 1; margin-top: auto; font-size: 3rem; color: var(--lien); }
+.borne .en-panne .titre-etape { order: 2; max-width: 38rem; font-size: 1.6rem; line-height: 1.3; }
+.en-panne .secours { order: 3; display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-bottom: auto; padding: .4rem 0 4rem; }
+
+/* ---------------------------------------------------------------- photo prise, puis code QR : la photo ne change pas de place */
+.souvenir { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--colonne); }
+.souvenir .mur { display: grid; place-items: center; min-width: 0; padding: 2.2rem; overflow: hidden; }
+.souvenir .tirage { width: min(100%, calc((100dvh - 4.4rem) * 1.3333)); }
+/* En bas, la place du message « retour à l'accueil » : il ne recouvre jamais un bouton. */
+.panneau { --message: 3.2rem; align-self: center; min-width: 0; max-height: 100%; display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem clamp(1.4rem, 2.6vw, 2.8rem) var(--message); }
+.panneau > * { flex: none; animation: monter .45s var(--elan) backwards; }
+.panneau h2 { font-size: 1.7rem; }
+#merci { margin-bottom: 1.2rem; }
+#ecran-resultat h2 { font-size: 2.1rem; margin-bottom: .4rem; }
+.panneau p { margin: 0; }
+.panneau .message { min-height: 0; }
+.panneau .message:empty, #airdrop-message:empty, #plein-etat:empty { display: none; }
+/* Lignes égales : les deux réponses ont exactement la même taille. */
+.choix-garder { display: grid; grid-auto-rows: 1fr; gap: .8rem; }
+.choix-garder button { min-height: 4.6rem; justify-content: flex-start; text-align: left; gap: 1rem; padding-inline: 1.4rem 1.2rem; }
+.choix-garder .icone { font-size: 1.35rem; }
+.choix-garder span { text-wrap: balance; }
+.autres { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.autres button { min-height: 3.2rem; padding-inline: .6rem; }
+.case { display: flex; gap: .8rem; align-items: flex-start; padding: .9rem 1rem; border: 1px solid var(--bord); border-radius: .7rem; background: var(--surface); line-height: 1.35; cursor: pointer; }
+.case input { flex: none; width: 1.6rem; height: 1.6rem; margin: 0; }
+/* Quand la hauteur manque, seul le code QR se réduit, jusqu'à 11rem : l'écran ne défile pas. */
+.panneau > .bloc-qr { flex: 0 1 auto; min-height: 21rem; }
+.bloc-qr, .carte-qr { display: flex; flex-direction: column; }
+.bloc-qr { gap: .9rem; }
+.bloc-qr h2, .carte-qr p { flex: none; }
+.carte-qr { min-height: 0; align-items: center; gap: .5rem; padding: 1.1rem; border-radius: .8rem; background: var(--surface); box-shadow: var(--ombre-douce); text-align: center; }
+.qr { flex: 0 1 38vh; min-height: 11rem; max-width: 100%; aspect-ratio: 1; margin-bottom: .3rem; background: #fff; border-radius: .4rem; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.statut { display: flex; gap: .55rem; color: var(--texte-2); }
+.statut::before { content: ''; flex: none; width: .6rem; height: .6rem; margin-top: .45rem; border-radius: 50%; background: var(--bord); }
+.statut[data-etat="ligne"]::before { background: var(--succes); }
+.statut[data-etat="panne"]::before { background: var(--erreur); }
+.bloc-ecran { display: flex; gap: .9rem; align-items: flex-start; padding: .9rem 1.1rem; border-radius: .8rem; background: var(--doux); line-height: 1.35; }
+.bloc-ecran .icone { color: var(--lien); }
+.bloc-ecran div { text-wrap: pretty; }
+.bloc-ecran .lien { display: flex; min-height: 2.2rem; padding-bottom: 0; }
+/* L'un sous l'autre dans la colonne, côte à côte quand la tablette est debout. */
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; }
+.actions button { padding-inline: .8rem; }
+
+/* ---------------------------------------------------------------- bas de page et repères : là où ils ne couvrent rien */
+.bas { position: fixed; left: 0; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: 0 var(--marge) .75rem; pointer-events: none; }
+.bas p { margin: 0; padding: 0; }
+.borne:not([data-ecran="accueil"], [data-ecran="liaison"]) .pied { display: none; }
+.borne:not([data-ecran="accueil"], [data-ecran="liaison"]) .bas { padding: 0 0 .35rem .8rem; }
+.etat { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; line-height: 1.6; color: var(--texte-2); background: var(--surface); border: 1px solid var(--filet); border-radius: .4rem; }
+.bas .etat { padding: .05rem .6rem; }
+.retour { position: fixed; bottom: .5rem; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; padding: .35rem 1.1rem; border-radius: .5rem; background: var(--texte); color: var(--fond); font-size: .95rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.borne:is([data-ecran="resultat"], [data-ecran="emporter"]) .retour { left: auto; right: calc(var(--colonne) / 2); transform: translateX(50%); }
+
+/* ---------------------------------------------------------------- fenêtres */
+#info, #airdrop { width: min(42rem, calc(100vw - 2rem)); padding: 2.2rem 2.4rem 2rem; }
+:is(#info, #airdrop) h2 { font-size: 1.9rem; margin-bottom: 1.1rem; }
+.info-texte { margin-bottom: 1.5rem; }
+.info-texte p { margin: 0; padding: .55rem 0; line-height: 1.42; }
+.info-texte p + p { border-top: 1px solid var(--filet); }
+.consignes { list-style: none; counter-reset: consigne; margin: 0 0 1.5rem; padding: 0; }
+.consignes li { counter-increment: consigne; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .1rem 0; padding: .9rem 0; line-height: 1.42; text-wrap: pretty; }
+.consignes li + li { border-top: 1px solid var(--filet); }
+.consignes li::before { content: counter(consigne); grid-row: 1 / 3; font: 700 1.9rem/1 var(--police-titre); color: var(--lien); }
+.consignes strong { font-size: 1.15rem; line-height: 1.3; }
+#airdrop form { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+#airdrop .message { margin: 0 0 1rem; min-height: 0; }
+#reglages { width: min(44rem, calc(100vw - 2rem)); }
+.tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.3rem; }
+.tete h2 { font-size: 1.6rem; }
+.tete p { margin: .3rem 0 0; color: var(--texte-2); }
+#verrou label { display: block; font-weight: 600; margin-bottom: .4rem; }
+#reglages h3 { font-size: 1.05rem; margin: 0 0 .8rem; }
+#reglages .partie { border-top: 1px solid var(--filet); padding: 1.2rem 0; }
+#reglages .partie:last-of-type { padding-bottom: 0; }
+#reglages .partie p { margin: 0 0 .8rem; }
+#reglages .champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .9rem 1.2rem; }
+#reglages .champs label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; }
+#reglages .champs :is(input, select) { width: 100%; font-weight: 400; }
+.option { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0 0; cursor: pointer; }
+
+/* ---------------------------------------------------------------- écran étroit ou debout : le mur passe au-dessus */
+@media (max-width: 800px), (orientation: portrait) {
+  .accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(14rem, 1fr) auto; }
+  .vitrine { order: -1; }
+  .propos { padding-top: 1.8rem; }
+  .logo { height: 4rem; }
+  #titre { font-size: clamp(1.9rem, 8vw, 4rem); font-size: clamp(1.9rem, min(100cqw / (var(--mot, 10) * .64), 190cqw / (var(--signes, 20) * .6)), min(4.6rem, 8vh)); }
+  .principal.geant { width: 100%; }
+  .etape { --cote: 1.1rem; --tete: 9rem; }
+  .borne .titre-etape { font-size: 1.8rem; }
+  .propositions[data-nombre="2"] { --colonnes: 1; --lignes: 2; }
+  .propositions[data-nombre="3"] { --colonnes: 2; --lignes: 2; }
+  .propositions[data-nombre="5"], .propositions[data-nombre="6"] { --colonnes: 2; --lignes: 3; }
+  .prise, .prise:has(.vignettes:not(:empty)) { --h: min(calc((100dvh - var(--tete) - 1rem) / 1.3), calc((100vw - 2 * var(--cote)) / var(--ratio))); flex-direction: column; margin-top: 0; }
+  .vignettes { grid-template-columns: repeat(4, 1fr); gap: .8rem; width: 100%; }
+  /* La photo prend toute la place que les boutons laissent (cqw et cqh : celle du mur). */
+  .souvenir { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(14rem, 1fr) auto; }
+  .souvenir .mur { container-type: size; padding: 1.5rem; }
+  .souvenir .tirage { width: min(100cqw, 133.33cqh); }
+  .panneau { width: min(100%, 34rem); justify-self: center; padding-block: 1.2rem var(--message); }
+  .carte-qr { padding: .5rem 1rem .9rem; }
+  .qr { flex-basis: 24vh; }
+  .borne:is([data-ecran="resultat"], [data-ecran="emporter"]) .retour { left: 50%; right: auto; transform: translateX(-50%); }
+}
+@media (max-width: 560px) {
+  .tete-etape { grid-template-columns: auto minmax(0, 1fr); }
+  .borne .titre-etape { font-size: 1.35rem; text-align: right; }
+}
+/* Fenêtre basse (Chromebook hors plein écran) : on resserre les marges, pas les textes. */
+@media (max-height: 700px) and (orientation: landscape) {
+  .propos { padding-block: 1.4rem 2.4rem; }
+  .presentation { gap: .7rem; padding-top: .8rem; }
+  .principal.geant { padding-block: .85rem; margin-top: .5rem; }
+  .vitrine { padding: 1.6rem; gap: 1rem; }
+  .langues { top: 1.2rem; right: 1.2rem; }
+  .etape { --tete: 8rem; padding-block: 1rem 2.4rem; gap: 1rem; }
+  .souvenir .mur { padding: 1.8rem; }
+  .souvenir .tirage { width: min(100%, calc((100dvh - 3.6rem) * 1.3333)); }
+  .panneau { gap: .8rem; padding-block: 1rem var(--message); }
+  .bloc-qr { gap: .7rem; }
+  .carte-qr { padding: .8rem; gap: .3rem; }
+  .choix-garder button { min-height: 4.1rem; }
+}

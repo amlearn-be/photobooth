@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 48" width="236" height="48" role="img" aria-label="Photobooth">
+  <!-- Diaphragme d'appareil photo : un cercle et six lames. Pour les fonds sombres du thème Fête. -->
+  <g fill="none" stroke="#F2B544" stroke-width="2.600" stroke-linecap="round">
+    <circle cx="24" cy="24" r="20"/>
+    <path d="M28.600 16l11.500 19.900M19.400 16h23M14.800 24L26.300 4.100M19.400 32L7.900 12.100M28.600 32h-23M33.200 24L21.700 43.900"/>
+  </g>
+  <text x="58" y="33" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#FFF6E6">Photobooth</text>
+</svg>

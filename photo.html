@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F9FF">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Votre photo</title>
+  <link rel="icon" href="img/icone_192.png">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/themes/amlearn.css">
+  <link rel="stylesheet" href="css/themes/apja.css">
+  <link rel="stylesheet" href="css/themes/fete.css">
+  <style>
+    body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+    main { flex: 1; display: grid; grid-template-rows: auto 1fr; }
+    /* La photo d'abord, sur le même mur qu'à la borne. */
+    .mur { display: grid; justify-items: center; align-content: center; gap: 1.3rem; padding: 1.4rem 1.1rem 1.8rem; min-height: 15rem; }
+    #logo { height: 3rem; width: auto; max-width: 70vw; }
+    .tirage { width: auto; max-height: 62vh; animation: monter .5s var(--elan); }
+    /* En attendant la photo : un papier vierge. */
+    .vierge { display: grid; place-items: center; width: min(100%, 24rem); aspect-ratio: 4 / 3; background: var(--surface); color: var(--bord); font-size: 2.4rem; }
+    .mur:has(#image:not([hidden])) .vierge { display: none; }
+    .suite { width: min(100%, 27rem); margin: 0 auto; padding: 1.5rem 1.3rem 1rem; }
+    h1 { font-size: 1.65rem; margin: 0; text-wrap: balance; }
+    #message { margin: .7rem 0 0; text-wrap: pretty; }
+    .actions { display: grid; gap: .7rem; margin-top: 1.2rem; }
+    .actions button, #reessayer { width: 100%; min-height: 3.3rem; font-size: 1.1rem; border-radius: .7rem; }
+    #reessayer { margin-top: 1.2rem; }
+    .details { display: flex; gap: .7rem; margin: 1.3rem 0 0; color: var(--texte-2); font-size: .95rem; line-height: 1.45; }
+    .details .icone { margin-top: .1rem; }
+    .details + .details { margin-top: .8rem; }
+    #message:empty, .details:has(> span:empty) { display: none; }
+    /* Tablette ou ordinateur : la photo à gauche, le reste à droite, comme sur la borne. */
+    @media (min-width: 900px) {
+      main { grid-template: 1fr / minmax(0, 1fr) 27rem; }
+      .mur { padding: 2.2rem; }
+      .tirage { max-height: calc(100vh - 11rem); }
+      .suite { align-self: center; padding: 2rem 2.2rem; }
+      .pied { position: fixed; right: 0; bottom: 0; width: 27rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mur">
+      <img id="logo" alt="" hidden>
+      <img id="image" class="tirage" alt="Votre photo" data-t-alt="votre_photo" hidden>
+      <div class="vierge tirage"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#photo"/></svg></div>
+    </div>
+    <div class="suite">
+      <h1 id="titre" data-t="votre_photo">Votre photo</h1>
+      <p id="message" class="message" role="status" data-t="recherche">Recherche de la photo…</p>
+      <div id="actions" class="actions" hidden>
+        <button id="telecharger" class="principal" type="button" data-t="page_telecharger">Télécharger</button>
+        <button id="partager" type="button" hidden><svg class="icone" aria-hidden="true"><use href="img/icones.svg#partager"/></svg><span data-t="page_partager">Partager ou enregistrer</span></button>
+      </div>
+      <p class="details"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#calendrier"/></svg><span id="limite"></span></p>
+      <p class="details"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#info"/></svg><span id="retrait"></span></p>
+      <button id="reessayer" type="button" data-t="page_verifier" hidden>Vérifier à nouveau</button>
+    </div>
+  </main>
+  <p class="pied">Conçu par Angelo, codé par l’IA</p>
+  <script type="module" src="js/photo.js"></script>
+</body>
+</html>

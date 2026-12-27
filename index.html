@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F9FF">
+  <title>Photobooth</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icone_192.png">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/themes/amlearn.css">
+  <link rel="stylesheet" href="css/themes/apja.css">
+  <link rel="stylesheet" href="css/themes/fete.css">
+  <link rel="stylesheet" href="css/borne.css">
+</head>
+<!-- Un bouton avec icône : le texte traduit est dans un span, pour que le changement de langue garde l'icône. -->
+<body class="borne">
+  <main>
+    <section id="ecran-liaison" class="ecran mur" hidden>
+      <div class="entree">
+        <p class="marque"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>Photobooth</p>
+        <h1>Relier la borne à un événement</h1>
+        <form id="form-liaison">
+          <label for="code">Code de la borne</label>
+          <div class="ligne">
+            <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10">
+            <button class="principal">Relier</button>
+          </div>
+        </form>
+        <p id="liaison-message" class="message" role="status"></p>
+        <div class="suite">
+          <button id="essai" type="button">Essayer sans événement (démonstration)</button>
+          <button id="reglages-liaison" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#reglages"/></svg>Réglages de la borne</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecran-accueil" class="ecran accueil" hidden>
+      <div class="propos">
+        <!-- L'organisateur entre dans les réglages en touchant le logo ; un code est demandé. -->
+        <button id="ouvrir-reglages" class="bouton-logo" type="button" aria-label="Réglages de la borne (organisateur)"><img id="logo" class="logo" alt="" hidden><span id="sans-logo" hidden>Photobooth</span></button>
+        <div class="presentation">
+          <h1 id="titre"></h1>
+          <p id="soustitre" class="soustitre"></p>
+          <p id="faits" class="faits"></p>
+          <button id="commencer" class="principal geant" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg><span data-t="commencer">Commencer</span></button>
+          <p id="effacee" class="effacee" role="status"></p>
+          <p id="annonce-ecran" class="annonce"></p>
+          <button id="voir-info" class="lien" type="button" data-t="que_devient">Que devient ma photo ?</button>
+        </div>
+      </div>
+      <div class="mur vitrine">
+        <div id="langues" class="langues" role="group" aria-label="Langue / Language">
+          <button type="button" data-langue="fr" lang="fr" aria-pressed="true" aria-label="Français">FR</button>
+          <button type="button" data-langue="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <div id="exemple" class="exemple" aria-hidden="true"></div>
+        <div id="partenaires" class="partenaires" hidden>
+          <p data-t="partenaires">Partenaires de l’événement</p>
+          <div id="logos-partenaires"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Les trois étapes ont la même charpente : « Annuler » en haut à gauche, le titre au milieu, le contenu dessous. -->
+    <section id="ecran-choix" class="ecran etape" hidden>
+      <header class="tete-etape">
+        <button id="annuler-choix" class="annuler" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#croix"/></svg><span data-t="annuler">Annuler</span></button>
+        <h2 class="titre-etape" data-t="choix_format">Que voulez-vous faire ?</h2>
+      </header>
+      <div id="choix-formats" class="corps propositions"></div>
+    </section>
+
+    <section id="ecran-modele" class="ecran etape" hidden>
+      <header class="tete-etape">
+        <button id="annuler-modele" class="annuler" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#croix"/></svg><span data-t="annuler">Annuler</span></button>
+        <h2 class="titre-etape" data-t="choix_cadre">Choisissez votre cadre</h2>
+      </header>
+      <div id="choix-cadres" class="corps propositions"></div>
+    </section>
+
+    <section id="ecran-prise" class="ecran etape" hidden>
+      <header class="tete-etape">
+        <button id="annuler-prise" class="annuler" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#croix"/></svg><span data-t="annuler">Annuler</span></button>
+        <!-- La consigne est en haut, près de la webcam : la lire, c'est déjà regarder au bon endroit. -->
+        <p id="consigne" class="titre-etape" role="status"></p>
+      </header>
+      <svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>
+      <div id="prise" class="corps prise">
+        <div id="viseur" class="viseur">
+          <video id="video" playsinline muted></video>
+          <div id="decompte" class="decompte" aria-live="assertive"></div>
+          <div id="flash" class="flash"></div>
+        </div>
+        <div id="vignettes" class="vignettes" aria-hidden="true"></div>
+      </div>
+      <div class="secours">
+        <button id="reessayer-camera" class="principal grand" type="button" data-t="reessayer" hidden>Réessayer</button>
+        <button id="utiliser-demo" class="grand" type="button" data-t="photos_exemple" hidden>Utiliser les photos d’exemple</button>
+      </div>
+    </section>
+
+    <section id="ecran-resultat" class="ecran souvenir" hidden>
+      <div class="mur"><img id="resultat" class="tirage" alt="Votre photo" data-t-alt="votre_photo"></div>
+      <div class="panneau">
+        <h2 data-t="garder_question">Gardez-vous cette photo ?</h2>
+        <label id="ligne-accord" class="case" hidden>
+          <input id="accord" type="checkbox">
+          <span data-t="accord_mineurs">Pour le grand écran : aucun mineur sur la photo, ou son parent est d’accord.</span>
+        </label>
+        <p id="resultat-message" class="message erreur" role="status"></p>
+        <div class="choix-garder">
+          <!-- Les deux réponses ont la même taille et la même couleur : aucune n'est poussée. -->
+          <button id="garder-ecran" class="principal grand" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#ecran"/></svg><span data-t="garder_ecran">Garder et afficher sur le grand écran</span></button>
+          <button id="garder-prive" class="principal grand" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#cadenas"/></svg><span data-t="garder_prive">Garder sans l’afficher</span></button>
+          <button id="garder" class="principal grand" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#coche"/></svg><span data-t="garder">Garder</span></button>
+        </div>
+        <div class="autres">
+          <button id="recommencer" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg><span data-t="recommencer">Recommencer</span></button>
+          <button id="ne-pas-garder" type="button"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#corbeille"/></svg><span data-t="ne_pas_garder">Ne pas garder</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecran-emporter" class="ecran souvenir" hidden>
+      <div class="mur"><img id="apercu" class="tirage" alt="Votre photo" data-t-alt="votre_photo"></div>
+      <div class="panneau">
+        <h2 id="merci" hidden>Merci, votre photo est gardée !</h2>
+        <div id="bloc-qr" class="bloc-qr">
+          <h2 data-t="sur_telephone">Votre photo sur votre téléphone</h2>
+          <div class="carte-qr">
+            <div id="qr" class="qr" role="img" aria-label="Code QR de votre photo" data-t-aria="code_qr"></div>
+            <p data-t="scannez">Scannez ce code avec l’appareil photo.</p>
+            <p id="statut-envoi" class="statut" role="status"></p>
+          </div>
+        </div>
+
+        <div id="bloc-diaporama" class="bloc-ecran" hidden>
+          <svg class="icone" aria-hidden="true"><use href="img/icones.svg#ecran"/></svg>
+          <div>
+            <span id="statut-diaporama" role="status"></span>
+            <button id="retirer-ecran" class="lien" type="button" data-t="ne_plus_afficher">Ne plus l’afficher</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <!-- AirDrop : seulement si la borne est un iPad et si l'organisateur l'a choisi. -->
+          <button id="recevoir-airdrop" class="grand" type="button" hidden><svg class="icone" aria-hidden="true"><use href="img/icones.svg#partager"/></svg><span data-t="airdrop">Recevoir par AirDrop</span></button>
+          <button id="telecharger" class="grand" type="button" data-t="telecharger_photo" hidden>Télécharger la photo</button>
+          <button id="terminer" class="principal grand" type="button" data-t="terminer">Terminer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bas">
+    <p class="pied">Conçu par Angelo, codé par l’IA</p>
+    <p id="etat" class="etat" hidden></p>
+  </div>
+  <p id="retour" class="retour" hidden></p>
+
+  <dialog id="info" aria-labelledby="info-titre">
+    <h2 id="info-titre" data-t="que_devient_titre">Que devient ma photo ?</h2>
+    <div id="info-texte" class="info-texte"></div>
+    <form method="dialog"><button class="principal grand" data-t="compris">J’ai compris</button></form>
+  </dialog>
+
+  <dialog id="airdrop" aria-labelledby="airdrop-titre">
+    <h2 id="airdrop-titre" data-t="airdrop_titre">Recevoir la photo par AirDrop</h2>
+    <ol class="consignes">
+      <li><strong data-t="airdrop_iphone">Sur votre iPhone</strong><span data-t="airdrop_iphone_aide">Ouvrez le centre de contrôle et gardez le doigt sur le bloc du Wi-Fi. Touchez AirDrop, puis « Tout le monde pendant 10 minutes ».</span></li>
+      <li><strong data-t="airdrop_ecran">Sur cet écran</strong><span data-t="airdrop_ecran_aide">Touchez « Envoyer », puis AirDrop, puis le nom de votre iPhone.</span></li>
+      <li><strong data-t="airdrop_code">Si un code est demandé</strong><span data-t="airdrop_code_aide">Touchez « Obtenir le code AirDrop » sur votre iPhone, puis tapez ce code ici.</span></li>
+    </ol>
+    <p id="airdrop-message" class="message erreur" role="status"></p>
+    <form method="dialog">
+      <button class="grand" data-t="fermer">Fermer</button>
+      <button id="airdrop-envoyer" class="principal grand" type="button" autofocus><svg class="icone" aria-hidden="true"><use href="img/icones.svg#partager"/></svg><span data-t="airdrop_envoyer">Envoyer</span></button>
+    </form>
+  </dialog>
+
+  <dialog id="reglages" aria-labelledby="reglages-titre">
+    <div class="tete">
+      <div>
+        <h2 id="reglages-titre">Réglages de la borne</h2>
+        <p id="reglages-evenement"></p>
+      </div>
+      <form method="dialog"><button>Fermer</button></form>
+    </div>
+
+    <form id="verrou" hidden>
+      <label for="code-reglages">Code de réglage</label>
+      <div class="ligne">
+        <input id="code-reglages" type="password" inputmode="numeric" autocomplete="off" autofocus>
+        <button class="principal">Ouvrir</button>
+      </div>
+      <p id="verrou-message" class="message erreur" role="status"></p>
+    </form>
+
+    <div id="panneau-reglages" hidden>
+      <div class="partie">
+        <h3>Cet appareil</h3>
+        <div class="champs">
+          <label>Nom de la borne <input id="nom-borne" maxlength="40"></label>
+          <label>Caméra <select id="choix-camera"></select></label>
+          <label id="reglages-demo" hidden>Thème d’essai <select id="demo-theme"></select></label>
+        </div>
+        <label class="option"><span>Enregistrer la photo en miroir</span> <input id="miroir" type="checkbox" class="interrupteur"></label>
+        <label class="option"><span>Plein écran au démarrage</span> <input id="plein" type="checkbox" class="interrupteur"></label>
+      </div>
+      <div id="reglages-envoi" class="partie">
+        <h3>Envoi des photos</h3>
+        <p id="etat-envoi" role="status"></p>
+        <p id="etat-hors-ligne"></p>
+        <div class="ligne">
+          <button id="envoyer-maintenant" type="button">Envoyer maintenant</button>
+          <button id="sauver-attente" type="button">Télécharger les photos en attente</button>
+          <button id="effacer-refusees" class="danger" type="button" hidden>Effacer les photos refusées</button>
+        </div>
+      </div>
+      <div class="partie">
+        <div class="ligne">
+          <button id="basculer-plein" type="button">Plein écran</button>
+          <button id="actualiser" type="button">Relire l’événement</button>
+          <button id="quitter" class="danger" type="button">Quitter l’événement</button>
+        </div>
+        <p id="plein-etat" class="message erreur" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="lib/qrcode.js"></script>
+  <script type="module" src="js/borne.js"></script>
+</body>
+</html>

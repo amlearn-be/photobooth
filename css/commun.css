@@ -1,0 +1,143 @@
+/* Ce que toutes les pages partagent : textes, boutons, champs, fenêtres, « mur » des photos.
+   Les couleurs viennent du thème (css/themes/). */
+:root {
+  --rayon: .55rem;
+  --rayon-grand: .95rem;
+  --elan: cubic-bezier(.16, 1, .3, 1); /* départ vif, arrivée douce : courbe de la charte */
+  --ombre-douce: 0 1px 2px rgb(var(--ombre) / .08), 0 .4rem 1.3rem rgb(var(--ombre) / .09);
+  --ombre-tirage: 0 1px 2px rgb(var(--ombre) / .3), 0 1rem 2.4rem rgb(var(--ombre) / .26);
+  --mur: radial-gradient(115% 100% at 24% 6%, var(--panneau-clair), var(--panneau) 80%);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+h1, h2, h3 { font-family: var(--police-titre); line-height: 1.15; font-weight: 700; letter-spacing: -.012em; margin: 0 0 .5em; }
+img, video, canvas { max-width: 100%; }
+
+/* Pas de mot seul sur la dernière ligne. */
+p { text-wrap: pretty; }
+/* Icônes : img/icones.svg, un trait de la couleur du texte voisin. */
+.icone { width: 1.3em; height: 1.3em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Le mur : la surface de couleur où se posent les photos, la même de l'accueil au téléphone. */
+.mur { background: var(--mur); }
+.tirage { display: block; height: auto; border-radius: 2px; box-shadow: var(--ombre-tirage); }
+
+/* Logo importé pour un événement. La plaque blanche ne sert que s'il se lirait mal sur le thème (js/logo.js). */
+.logo-importe { object-fit: contain; }
+.sur-blanc { background: #fff; padding: .35rem .6rem; border-radius: .5rem; }
+
+/* Liens : soulignement fin, qui s'affirme au survol. Pas de flèche dans les textes ni dans les icônes.
+   Une propriété à la fois : Safari n'accepte la forme abrégée « underline 1px » que depuis la version 26.2. */
+a, button.lien { color: var(--lien); text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .3em; }
+a:hover, button.lien:hover { text-decoration-color: currentColor; }
+
+/* ---------------------------------------------------------------- boutons */
+button, .bouton {
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  min-height: 2.75rem;
+  padding: .55rem 1.1rem;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s var(--elan);
+}
+button:disabled { opacity: .45; cursor: default; }
+.principal { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
+.danger { color: var(--erreur); border-color: color-mix(in srgb, var(--erreur) 50%, transparent); }
+.lien, .discret { background: none; border-color: transparent; }
+.lien { min-height: 2.4rem; padding: .3rem 0; font-weight: 500; }
+.discret { color: var(--texte-2); padding-inline: .6rem; }
+/* Le survol ne vaut que pour une souris : au doigt, il resterait collé après l'appui. */
+@media (hover: hover) {
+  button:not(:disabled):hover, .bouton:hover { background: var(--doux); }
+  .principal:not(:disabled):hover { background: var(--accent-survol); border-color: var(--accent-survol); }
+  .danger:not(:disabled):hover { background: color-mix(in srgb, var(--erreur) 9%, var(--surface)); }
+  .lien:not(:disabled):hover { background: none; }
+}
+.a-confirmer { background: #B3261E !important; border-color: #B3261E !important; color: #fff !important; }
+:focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- champs */
+input, select, textarea {
+  font: inherit;
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  padding: .5rem .75rem;
+  height: 2.75rem;
+  max-width: 100%;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-width: 2px; outline-offset: 0; border-color: var(--lien); }
+textarea { height: auto; }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; accent-color: var(--lien); }
+/* Option qui s'active aussitôt. La case à cocher reste pour un accord ou un choix dans une liste. */
+input[type="checkbox"].interrupteur {
+  appearance: none;
+  flex: none;
+  width: 2.7rem;
+  height: 1.55rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--bord);
+  border-radius: 1rem;
+  background: var(--surface);
+  position: relative;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+input[type="checkbox"].interrupteur::before { content: ''; position: absolute; top: 50%; left: .2rem; width: 1.05rem; height: 1.05rem; margin-top: -.525rem; border-radius: 50%; background: var(--bord); transition: transform .2s var(--elan), background-color .15s; }
+input[type="checkbox"].interrupteur:checked { background: var(--lien); border-color: var(--lien); }
+input[type="checkbox"].interrupteur:checked::before { background: var(--surface); transform: translateX(1.12rem); }
+input[type="checkbox"].interrupteur:disabled { opacity: .45; cursor: default; }
+input[type="checkbox"].interrupteur:focus-visible { outline-width: 3px; outline-offset: 2px; }
+
+.message { min-height: 1.5em; color: var(--texte-2); }
+.message.erreur { color: var(--erreur); font-weight: 600; }
+.pied { font-size: .8rem; color: var(--texte-2); text-align: center; padding: .6rem 1rem; margin: 0; }
+
+/* ---------------------------------------------------------------- carte d'entrée : relier la borne, ouvrir le diaporama, se connecter */
+.entree { margin: auto; width: min(31rem, 100%); background: var(--surface); border-radius: 1.1rem; padding: 2.3rem; box-shadow: var(--ombre-tirage); animation: monter .5s var(--elan); }
+.entree h1 { font-size: 1.75rem; margin: 0 0 1.4rem; text-wrap: balance; }
+.entree label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.entree .message { margin: .9rem 0 0; }
+.entree .message:empty { display: none; }
+.marque { display: flex; align-items: center; gap: .5rem; margin: 0 0 1.5rem; font-weight: 700; color: var(--texte-2); }
+.marque .icone { color: var(--lien); font-size: 1.15rem; }
+
+/* ---------------------------------------------------------------- fenêtres */
+dialog {
+  border: 0;
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+  color: var(--texte);
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.8rem;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / .3);
+}
+dialog::backdrop { background: rgb(8 16 24 / .58); }
+dialog[open] { animation: monter .3s var(--elan); }
+
+@keyframes monter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

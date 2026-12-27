@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr" data-theme="amlearn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F9FF">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration du photobooth</title>
+  <link rel="icon" href="img/icone_192.png">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/themes/amlearn.css">
+  <link rel="stylesheet" href="css/themes/apja.css">
+  <link rel="stylesheet" href="css/themes/fete.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="haut">
+    <div>
+      <img src="img/logo_amlearn.svg" alt="AMlearn">
+      <p class="produit">Photobooth</p>
+      <button id="deconnexion" class="discret" type="button" hidden>Se déconnecter</button>
+    </div>
+  </header>
+
+  <div id="avis" class="avis" role="status" hidden>
+    <svg class="icone" aria-hidden="true"><use href="img/icones.svg#coche"/></svg>
+    <span></span>
+    <button type="button" aria-label="Fermer ce message"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#croix"/></svg></button>
+  </div>
+
+  <main>
+    <div id="vue-connexion" class="mur" hidden>
+      <form class="entree">
+        <p class="marque"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>Photobooth</p>
+        <h1>Administration</h1>
+        <label for="email">Adresse courriel</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="motdepasse">Mot de passe</label>
+        <input id="motdepasse" type="password" autocomplete="current-password" required>
+        <button class="principal">Se connecter</button>
+        <p id="connexion-message" class="message erreur" role="status"></p>
+      </form>
+    </div>
+
+    <section id="vue-liste" class="page" hidden>
+      <div class="tete-page">
+        <h1>Événements</h1>
+        <div class="stockage">
+          <p id="stockage"></p>
+          <div class="jauge" aria-hidden="true"><span id="jauge"></span></div>
+        </div>
+      </div>
+
+      <form id="nouveau" class="carte creation">
+        <label class="champ">Nom du nouvel événement <input id="nv-nom" required maxlength="80" placeholder="Fête de l’école"></label>
+        <label class="champ">Type <select id="nv-profil"></select></label>
+        <label class="champ">Date <input id="nv-date" type="date"></label>
+        <button class="principal"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#plus"/></svg>Créer</button>
+      </form>
+
+      <div class="tableau">
+        <div class="colonnes-liste" aria-hidden="true"><span></span><span>Événement</span><span>État</span><span>Photos</span><span>Effacement prévu</span></div>
+        <ul id="liste"></ul>
+      </div>
+    </section>
+
+    <section id="vue-evenement" class="page" hidden>
+      <button id="retour-liste" class="lien" type="button">Tous les événements</button>
+      <div class="tete-page">
+        <div>
+          <h1 id="ev-titre"></h1>
+          <p id="ev-faits" class="faits"></p>
+        </div>
+        <div class="rangee">
+          <a id="ouvrir-borne" class="bouton" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>Ouvrir la borne</a>
+          <a id="ouvrir-diaporama" class="bouton" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#diaporama"/></svg>Ouvrir le diaporama</a>
+        </div>
+      </div>
+      <nav class="onglets" aria-label="Parties de l’événement">
+        <button type="button" data-onglet="reglages">Réglages</button>
+        <button type="button" data-onglet="codes">Codes et liens</button>
+        <button type="button" data-onglet="photos">Photos <span id="compte-photos" class="compte"></span></button>
+        <button type="button" data-onglet="fin">Après l’événement</button>
+      </nav>
+
+      <form id="onglet-reglages" class="onglet reglages">
+        <div class="sections">
+          <section class="carte" aria-labelledby="t-evenement">
+            <h2 id="t-evenement">L’événement</h2>
+            <div class="champs">
+              <label class="champ l4">Nom affiché <input name="nom" required maxlength="80"></label>
+              <label class="champ l2">Date <input name="date_evenement" type="date"></label>
+              <label class="champ l6">Sous-titre <input name="sous_titre" maxlength="60" placeholder="Julie et Marc"></label>
+              <label class="champ">Horaire <input name="horaire" maxlength="30" placeholder="18 h à 21 h"></label>
+              <label class="champ">Lieu <input name="lieu" maxlength="60" placeholder="Salle des fêtes"></label>
+            </div>
+            <div class="pied-carte">
+              <label class="champ">Type d’événement <select name="profil"></select></label>
+              <button id="appliquer-profil" type="button">Appliquer les réglages de ce type</button>
+              <p class="aide">Remplace le thème, les cadres fournis, les accords et la durée de conservation.</p>
+            </div>
+          </section>
+
+          <section class="carte" aria-labelledby="t-theme">
+            <h2 id="t-theme">Thème</h2>
+            <p class="aide">Les couleurs de la borne, des photos, du grand écran et de la page du code QR.</p>
+            <div id="themes" class="tuiles"></div>
+          </section>
+
+          <section class="carte" aria-labelledby="t-logo">
+            <h2 id="t-logo">Logo de l’événement</h2>
+            <p class="aide">Il figure à l’accueil de la borne, sur les photos, sur le grand écran et sur la page du code QR. Celui du thème « Fête » ne va pas sur les photos.</p>
+            <div class="champs">
+              <label class="champ">Logo utilisé <select name="logo_mode"></select></label>
+            </div>
+            <ul id="logo-importe" class="fichiers"></ul>
+            <label class="depot">
+              <svg class="icone" aria-hidden="true"><use href="img/icones.svg#importer"/></svg>
+              <span><strong>Importer un logo</strong> PNG, JPG ou SVG. Le fond blanc et les marges vides sont retirés.</span>
+              <input id="fichier-logo" type="file" accept="image/png,image/jpeg,image/svg+xml">
+            </label>
+          </section>
+
+          <section class="carte" aria-labelledby="t-cadres">
+            <h2 id="t-cadres">Cadres des photos</h2>
+            <p class="aide">Six au maximum. S’il y en a plusieurs, l’invité choisit avant la photo.</p>
+            <h3>Cadres fournis</h3>
+            <div id="styles" class="tuiles"></div>
+            <h3>Mes modèles</h3>
+            <ul id="modeles" class="fichiers"></ul>
+            <label class="depot">
+              <svg class="icone" aria-hidden="true"><use href="img/icones.svg#importer"/></svg>
+              <span><strong>Importer un ou plusieurs modèles</strong> PNG ou JPG de 1600 × 1200. Un même modèle sert à la photo et aux 4 poses.</span>
+              <input id="fichier-modele" type="file" accept="image/png,image/jpeg" multiple>
+            </label>
+            <p class="aide">Les photos occupent une zone de 1440 × 900, le bas reste libre. « Ajouter le texte et le logo » y imprime le nom, la date et le sous-titre dans les couleurs de votre image ; décochez si elle contient déjà son texte.</p>
+            <button type="button" class="lien" id="gabarit">Télécharger le gabarit</button>
+          </section>
+
+          <section class="carte" aria-labelledby="t-invite">
+            <h2 id="t-invite">Ce que l’invité peut faire</h2>
+            <div id="formats" class="tuiles deux-tuiles"></div>
+            <div class="options">
+              <label class="option"><span><strong>Code QR</strong> L’invité récupère sa photo sur son téléphone.</span><input type="checkbox" class="interrupteur" name="qr"></label>
+              <label class="option"><span><strong>AirDrop</strong> Sur une borne iPad, un bouton envoie la photo à l’iPhone de l’invité. Il ouvre la fenêtre de partage d’Apple, qui montre aussi d’autres apps et des contacts de l’iPad.</span><input type="checkbox" class="interrupteur" name="airdrop"></label>
+              <label class="option"><span><strong>Anglais</strong> Un bouton FR / EN à l’accueil de la borne.</span><input type="checkbox" class="interrupteur" name="anglais"></label>
+              <label class="option"><span><strong>Grand écran</strong> L’invité décide, en gardant sa photo, de l’afficher ou non.</span><input type="checkbox" class="interrupteur" name="diaporama"></label>
+              <label class="option dependante"><span><strong>Accord pour les mineurs</strong> Pour le grand écran, une case à cocher : aucun mineur sur la photo, ou son parent est d’accord.</span><input type="checkbox" class="interrupteur" name="accord_adulte"></label>
+              <label class="option dependante"><span><strong>Validation par l’organisateur</strong> Vous validez chaque photo, dans l’onglet « Photos », avant son passage sur le grand écran.</span><input type="checkbox" class="interrupteur" name="validation"></label>
+            </div>
+          </section>
+
+          <section class="carte" aria-labelledby="t-information">
+            <h2 id="t-information">Information et conservation</h2>
+            <div class="champs">
+              <label class="champ">Effacement prévu, en jours après l’événement <input name="jours_conservation" type="number" min="1" max="3650"></label>
+              <label class="champ">Contact pour faire retirer une photo <input name="contact" maxlength="120" placeholder="prenom@exemple.be"></label>
+              <label class="champ l6">Texte d’information (vide : le texte automatique ci-dessous)
+                <textarea name="texte_info" rows="4" maxlength="1500"></textarea></label>
+            </div>
+            <h3>Texte automatique, d’après vos réglages</h3>
+            <p id="texte-auto" class="apercu-texte"></p>
+          </section>
+
+          <section class="carte" aria-labelledby="t-partenaires">
+            <h2 id="t-partenaires">Logos des partenaires</h2>
+            <p class="aide">Quatre au maximum. Montrés à l’accueil de la borne, sur fond blanc, jamais sur les photos.</p>
+            <ul id="liste-partenaires" class="fichiers"></ul>
+            <label class="depot">
+              <svg class="icone" aria-hidden="true"><use href="img/icones.svg#importer"/></svg>
+              <span><strong>Ajouter un ou plusieurs logos</strong> PNG, JPG ou SVG.</span>
+              <input id="fichier-partenaire" type="file" accept="image/png,image/jpeg,image/svg+xml" multiple>
+            </label>
+          </section>
+
+          <section class="carte" aria-labelledby="t-borne">
+            <h2 id="t-borne">Borne</h2>
+            <div class="champs">
+              <label class="champ l2">Compte à rebours (s) <input name="decompte" type="number" min="1" max="10"></label>
+              <label class="champ l2">Retour à l’accueil (s) <input name="retour_accueil" type="number" min="10" max="600"></label>
+              <label class="champ l2">Code des réglages <input name="code_reglages" inputmode="numeric" maxlength="12"></label>
+            </div>
+            <p id="texte-borne" class="apercu-texte"></p>
+            <p class="aide">Le code est tiré au hasard pour chaque événement ; vous pouvez le changer. Cinq erreurs bloquent la saisie une minute.</p>
+          </section>
+        </div>
+
+        <aside class="apercu" aria-labelledby="t-apercu">
+          <div class="tete-apercu">
+            <h2 id="t-apercu">Ce que l’invité verra</h2>
+            <div id="format-apercu" class="bascule" role="radiogroup" aria-label="Format de l’aperçu">
+              <label><input type="radio" name="format-apercu" value="photo" checked>Photo</label>
+              <label><input type="radio" name="format-apercu" value="bande">4 poses</label>
+            </div>
+          </div>
+          <div id="grand-apercu" class="grand-apercu"><canvas width="960" height="720" role="img"></canvas></div>
+          <div id="apercus" class="apercus"></div>
+          <p class="aide">Les personnages dessinés tiennent la place de vos invités.</p>
+        </aside>
+
+        <div class="enregistrer">
+          <p id="etat-enregistrement" class="badge" role="status"></p>
+          <button class="principal">Enregistrer</button>
+        </div>
+      </form>
+
+      <div id="onglet-codes" class="onglet deux" hidden>
+        <section class="carte acces" aria-labelledby="t-code-borne">
+          <h2 id="t-code-borne"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>Borne</h2>
+          <p class="aide">Sur chaque Chromebook, ouvrez ce lien, ou ouvrez la page de la borne et tapez le code. Sur un iPad, scannez le code QR avec l’appareil photo.</p>
+          <div class="code-et-qr">
+            <div>
+              <p id="code-borne" class="code"></p>
+              <p><a id="lien-borne" target="_blank" rel="noopener"></a></p>
+              <button type="button" data-copier="lien-borne"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#copier"/></svg>Copier le lien</button>
+            </div>
+            <div id="qr-borne" class="qr"></div>
+          </div>
+          <div class="pied-carte">
+            <p class="aide">Changer le code déconnecte les bornes. Leurs photos pas encore envoyées seraient refusées.</p>
+            <button type="button" class="danger" id="renouveler-borne">Changer le code</button>
+          </div>
+        </section>
+        <section class="carte acces" aria-labelledby="t-code-diaporama">
+          <h2 id="t-code-diaporama"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#diaporama"/></svg>Diaporama (second écran)</h2>
+          <p class="aide">Ouvrez ce lien sur l’ordinateur relié au projecteur.</p>
+          <div class="code-et-qr">
+            <div>
+              <p id="code-diaporama" class="code"></p>
+              <p><a id="lien-diaporama" target="_blank" rel="noopener"></a></p>
+              <button type="button" data-copier="lien-diaporama"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#copier"/></svg>Copier le lien</button>
+            </div>
+          </div>
+          <div class="pied-carte">
+            <p class="aide">Changer le code ferme les diaporamas ouverts.</p>
+            <button type="button" class="danger" id="renouveler-diaporama">Changer le code</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="onglet-photos" class="onglet" hidden>
+        <div class="outils-photos">
+          <div id="filtre" class="bascule" role="radiogroup" aria-label="Photos affichées">
+            <label><input type="radio" name="filtre" value="toutes" checked>Toutes <span class="compte"></span></label>
+            <label><input type="radio" name="filtre" value="valider">À valider <span class="compte"></span></label>
+            <label><input type="radio" name="filtre" value="ecran">Sur le grand écran <span class="compte"></span></label>
+            <label><input type="radio" name="filtre" value="masquees">Masquées <span class="compte"></span></label>
+          </div>
+          <button type="button" id="relire-photos">Actualiser</button>
+        </div>
+        <p class="aide">La liste se met à jour toute seule. « Masquer » retire une photo du grand écran, son lien reste actif. La corbeille l’efface aussi d’internet. <span id="resume-photos"></span></p>
+        <div id="grille" class="grille"></div>
+        <button type="button" id="plus-photos" hidden>Afficher la suite</button>
+      </div>
+
+      <ol id="onglet-fin" class="onglet etapes" hidden>
+        <li id="etape-clore" class="carte">
+          <h2>Clore l’événement</h2>
+          <p class="avant">Vérifiez d’abord que chaque borne affiche « Tout est envoyé » dans ses réglages : après la clôture, leurs photos en attente seraient refusées.</p>
+          <p id="etat-clos" class="aide"></p>
+          <button type="button" id="clore">Clore l’événement</button>
+          <button type="button" id="rouvrir" hidden>Rouvrir l’événement</button>
+        </li>
+        <li id="etape-zip" class="carte">
+          <h2>Récupérer les photos</h2>
+          <p id="resume-fin"></p>
+          <button type="button" id="tout-telecharger" class="principal"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#archive"/></svg>Télécharger toutes les photos (.zip)</button>
+          <p id="avancement" class="message" role="status"></p>
+        </li>
+        <li class="carte">
+          <h2>Effacer</h2>
+          <p>L’effacement est définitif : les liens et les codes QR de cet événement ne donnent plus rien. Une copie peut rester lisible environ une heure.</p>
+          <label class="champ">Pour confirmer, recopiez le nom de l’événement <input id="confirmation" autocomplete="off"></label>
+          <label class="case"><input id="sans-zip" type="checkbox"> Effacer sans tout télécharger (photos d’essai)</label>
+          <div class="rangee">
+            <button type="button" id="effacer-photos" class="danger" disabled>Effacer les photos</button>
+            <button type="button" id="supprimer-evenement" class="danger" disabled>Supprimer l’événement</button>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <dialog id="agrandie" aria-label="Photo agrandie" closedby="any">
+    <img alt="">
+    <form method="dialog"><p></p><button>Fermer</button></form>
+  </dialog>
+
+  <div id="temoin" data-theme="amlearn" hidden></div>
+  <p class="pied">Conçu par Angelo, codé par l’IA</p>
+  <script src="lib/qrcode.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

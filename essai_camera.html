@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr" data-theme="amlearn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F9FF">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Essai de la caméra</title>
+  <link rel="icon" href="img/icone_192.png">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/themes/amlearn.css">
+  <style>
+    html { font-size: 16px; }
+    body { max-width: 62rem; margin: 0 auto; padding: 1.8rem 1.25rem .6rem; }
+    h1 { font-size: 2rem; margin: 0 0 .4rem; }
+    body { counter-reset: partie; }
+    h2 { display: flex; align-items: center; gap: .7rem; font-size: 1.2rem; margin: 0 0 1rem; }
+    h2 span { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: var(--texte); color: var(--fond); font: 700 1rem system-ui, sans-serif; }
+    h2 span::before { counter-increment: partie; content: counter(partie); }
+    .intro { margin: 0 0 1.6rem; color: var(--texte-2); }
+    section { margin-bottom: 1.2rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-grand); }
+    section p { margin: 0 0 1rem; }
+    .images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.2rem; align-items: center; margin-bottom: 1.2rem; padding: 1.2rem; border-radius: .7rem; }
+    .images > * { width: 100%; background: #0F1B26; }
+    video { transform: scaleX(-1); aspect-ratio: 16 / 9; }
+    .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+    #plein-etat, #partage-etat { margin: 1rem 0 0; }
+    select:empty, #plein-etat:empty, #partage-etat:empty { display: none; }
+    table { width: 100%; margin-bottom: 1.4rem; border-collapse: collapse; font-size: .92rem; }
+    td { padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--filet); vertical-align: top; overflow-wrap: anywhere; }
+    td:first-child { width: 34%; min-width: 8.6rem; font-weight: 600; overflow-wrap: normal; }
+    textarea { width: 100%; height: 15rem; margin-bottom: 1rem; font: .88rem/1.5 ui-monospace, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <p class="marque"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#camera"/></svg>Photobooth</p>
+  <h1>Essai de la caméra et de l’appareil</h1>
+  <p class="intro">Rien n’est envoyé sur un serveur.</p>
+
+  <section>
+    <h2><span></span>La caméra</h2>
+    <div class="images mur">
+      <video id="video" class="tirage" playsinline muted></video>
+      <img id="resultat" class="tirage" alt="Photo d’essai" hidden>
+    </div>
+    <div class="rangee">
+      <button id="demarrer" class="principal">Démarrer la caméra</button>
+      <button id="photo" disabled>Prendre une photo</button>
+      <select id="choix" aria-label="Caméra"></select>
+    </div>
+  </section>
+
+  <section id="partie-plein">
+    <h2><span></span>Le plein écran</h2>
+    <p>Passez en plein écran, puis essayez de quitter comme un invité curieux : touche Échap, Ctrl + W, balayage sur l’écran, touche de recherche, barre en bas.</p>
+    <button id="plein"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#ecran"/></svg>Plein écran</button>
+    <p id="plein-etat" role="status"></p>
+  </section>
+
+  <section id="partie-ipad" hidden>
+    <h2><span></span>L’accès guidé et AirDrop</h2>
+    <p>Prenez une photo ci-dessus, puis envoyez-la à un iPhone. Lancez ensuite l’accès guidé (trois appuis sur le bouton supérieur), envoyez-la à nouveau, et essayez de quitter la page comme un invité curieux.</p>
+    <button id="partager" disabled><svg class="icone" aria-hidden="true"><use href="img/icones.svg#partager"/></svg>Envoyer la photo d’essai</button>
+    <p id="partage-etat" role="status"></p>
+  </section>
+
+  <section>
+    <h2><span></span>Le compte rendu</h2>
+    <table id="table"></table>
+    <p>Ajoutez à la main ce que vous avez observé, puis copiez le texte.</p>
+    <textarea id="rapport" aria-label="Compte rendu"></textarea>
+    <div class="rangee">
+      <button id="copier"><svg class="icone" aria-hidden="true"><use href="img/icones.svg#copier"/></svg>Copier le compte rendu</button>
+      <span id="copie" role="status"></span>
+    </div>
+  </section>
+  <p class="pied">Conçu par Angelo, codé par l’IA</p>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    // Le même test que dans js/commun.js : l'iPad se présente comme un Mac à écran tactile.
+    const IPAD = navigator.maxTouchPoints > 0 && /iPad|iPhone|Macintosh/.test(navigator.userAgent);
+    const A_NOTER = IPAD
+      ? ['AirDrop reçu sur l’iPhone, sans l’accès guidé', 'AirDrop reçu sur l’iPhone, avec l’accès guidé', 'Un invité peut quitter la page']
+      : ['Quitter le plein écran avec Échap', 'Ctrl + W ferme la page', 'Second écran affiché', 'Webcam externe reconnue'];
+    const mesures = new Map();
+    let flux = null;
+    let photo = null; // la photo d'essai, prête à partager
+
+    function noter(cle, valeur) {
+      mesures.set(cle, valeur);
+      $('#table').innerHTML = '';
+      for (const [k, v] of mesures) {
+        const ligne = $('#table').insertRow();
+        ligne.insertCell().textContent = k;
+        ligne.insertCell().textContent = v;
+      }
+      // Les lignes remplies à la main (après la ligne vide) sont conservées.
+      const actuel = $('#rapport').value;
+      const coupure = actuel.indexOf('\n\n');
+      const manuel = coupure >= 0 ? actuel.slice(coupure) : `\n\n${A_NOTER.map((ligne) => `${ligne} : `).join('\n')}`;
+      $('#rapport').value = [...mesures].map(([k, v]) => `${k} : ${v}`).join('\n') + manuel;
+    }
+
+    /** La même demande que la borne (js/camera.js) : sans choix, la caméra de devant. */
+    async function demarrer(appareil) {
+      flux?.getTracks().forEach((p) => p.stop());
+      try {
+        flux = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1920 }, height: { ideal: 1080 }, ...(appareil ? { deviceId: { exact: appareil } } : { facingMode: 'user' }) } });
+      } catch (e) {
+        noter('Caméra', `refusée ou absente (${e.name} : ${e.message})`);
+        return;
+      }
+      $('#video').srcObject = flux;
+      await $('#video').play();
+      const piste = flux.getVideoTracks()[0];
+      const r = piste.getSettings();
+      noter('Caméra', `${piste.label} : ${r.width} × ${r.height}, ${Math.round(r.frameRate || 0)} images par seconde`);
+      const liste = (await navigator.mediaDevices.enumerateDevices()).filter((a) => a.kind === 'videoinput');
+      noter('Caméras détectées', String(liste.length));
+      $('#choix').replaceChildren(...liste.map((a, i) => new Option(a.label || `Caméra ${i + 1}`, a.deviceId, false, a.deviceId === r.deviceId)));
+      $('#photo').disabled = false;
+    }
+
+    $('#demarrer').onclick = () => demarrer($('#choix').value);
+    $('#choix').onchange = () => demarrer($('#choix').value);
+    $('#photo').onclick = () => {
+      const c = document.createElement('canvas');
+      c.width = $('#video').videoWidth;
+      c.height = $('#video').videoHeight;
+      c.getContext('2d').drawImage($('#video'), 0, 0);
+      c.toBlob((b) => {
+        $('#resultat').src = URL.createObjectURL(b);
+        $('#resultat').hidden = false;
+        noter('Photo d’essai', `${c.width} × ${c.height}, ${Math.round(b.size / 1024)} Ko`);
+        if (!IPAD) return;
+        photo = new File([b], 'photo_essai.jpg', { type: 'image/jpeg' });
+        const possible = Boolean(navigator.canShare?.({ files: [photo] }));
+        $('#partager').disabled = !possible;
+        noter('Fenêtre de partage d’Apple', possible ? 'disponible' : 'non disponible');
+      }, 'image/jpeg', 0.86);
+    };
+    // La page sait si la fenêtre d'Apple s'est ouverte, jamais ce que l'invité y a choisi.
+    $('#partager').onclick = async () => {
+      let texte = 'La fenêtre de partage s’est ouverte. Notez dans le compte rendu si la photo est arrivée.';
+      try {
+        await navigator.share({ files: [photo] });
+      } catch (e) {
+        texte = e.name === 'AbortError' ? 'Fenêtre de partage fermée sans envoi.' : `Le partage est refusé (${e.name} : ${e.message}).`;
+      }
+      $('#partage-etat').textContent = texte;
+    };
+    $('#plein').onclick = async () => {
+      const dire = (texte) => { $('#plein-etat').textContent = texte; };
+      if (document.fullscreenElement) { await document.exitFullscreen(); dire(''); return; }
+      dire('Demande de plein écran…');
+      // Certains navigateurs intégrés ne répondent jamais : on regarde le résultat après une seconde.
+      let raison = 'aucune réponse du navigateur';
+      document.documentElement.requestFullscreen?.().catch((e) => { raison = e.message; });
+      await new Promise((r) => setTimeout(r, 1000));
+      if (!document.fullscreenElement) {
+        noter('Plein écran', `refusé (${raison})`);
+        dire('Le plein écran ne s’est pas ouvert. Si la page est affichée dans un éditeur de code ou une autre application, ouvrez-la dans Chrome ou Edge.');
+        return;
+      }
+      noter('Plein écran', 'accepté');
+      dire('Plein écran actif. Cliquez à nouveau sur le bouton pour sortir.');
+      try {
+        if (!navigator.keyboard?.lock) { noter('Verrou de la touche Échap', 'non disponible'); return; }
+        await navigator.keyboard.lock(['Escape']);
+        noter('Verrou de la touche Échap', 'accepté');
+      } catch (e) { noter('Verrou de la touche Échap', `refusé (${e.message})`); }
+    };
+    $('#copier').onclick = () => navigator.clipboard.writeText($('#rapport').value)
+      .then(() => { $('#copie').textContent = 'Copié.'; })
+      .catch(() => { $('#rapport').select(); $('#copie').textContent = 'Copiez la sélection avec Ctrl + C.'; });
+
+    $('#partie-plein').hidden = IPAD;
+    $('#partie-ipad').hidden = !IPAD;
+    (async () => {
+      noter('Navigateur', navigator.userAgent);
+      noter('Écran', `${screen.width} × ${screen.height}, fenêtre ${innerWidth} × ${innerHeight}`);
+      noter('Second écran détecté', 'isExtended' in screen ? (screen.isExtended ? 'oui' : 'non') : 'information non disponible');
+      noter('Page sécurisée (https)', window.isSecureContext ? 'oui' : 'non : la caméra sera refusée');
+      noter('Fonctionnement hors ligne', 'serviceWorker' in navigator ? 'possible' : 'impossible');
+      noter('Écran gardé allumé', 'wakeLock' in navigator ? 'possible' : 'impossible');
+      if (navigator.storage?.estimate) {
+        const e = await navigator.storage.estimate();
+        noter('Place disponible pour les photos en attente', `${Math.round((e.quota - e.usage) / 1048576)} Mo`);
+        noter('Stockage protégé', (await navigator.storage.persist()) ? 'oui' : 'non (le navigateur peut l’effacer si le disque est plein)');
+      }
+    })();
+  </script>
+</body>
+</html>

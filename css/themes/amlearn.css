@@ -1,0 +1,31 @@
+/* Charte AMlearn : 6.editions/identite/charte_graphique.md */
+:root, [data-theme="amlearn"] {
+  color-scheme: light;
+  --fond: #F6F9FF;
+  --surface: #FFFFFF;
+  --texte: #2B3A5C;
+  --texte-2: #4F5E7C;
+  --accent: #3D63C9;
+  --accent-survol: #2F4FA8;
+  --accent-texte: #FFFFFF;
+  --lien: #3D63C9;
+  --doux: #E1EBFF;
+  --filet: #DCE8F4;
+  --bord: #7F8FAF;          /* contour des champs : 3 pour 1 au moins */
+  --halo: #6E94F0;
+  --panneau: #CFDEFC;       /* le mur où se posent les photos */
+  --panneau-clair: #EDF3FF;
+  --ombre: 43 58 92;
+  --erreur: #B3261E;
+  --succes: #1F7A4D;
+  --police-titre: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Photos : papier, texte, filets, confettis ; puis décors et habits des personnages d'aperçu. */
+  --cadre-fond: #FFFFFF;
+  --cadre-texte: #2B3A5C;
+  --cadre-texte-2: #4F5E7C;
+  --cadre-accent: #6E94F0;
+  --cadre-nuit: #2B3A5C;
+  --cadre-confettis: #6E94F0, #3D63C9, #A9C1F8, #8AA9C9, #2B3A5C, #C3D4FB;
+  --cadre-decors: #EAF1FF, #BBD0FB, #D9E3F2, #A9BDD8, #EEF3FF, #C9D8F7, #9FB8F2, #6E94F0;
+  --cadre-habits: #3D63C9, #2B3A5C, #FFFFFF, #6E94F0, #8AA9C9;
+}

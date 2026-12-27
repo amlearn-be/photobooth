@@ -1,0 +1,30 @@
+/* Thème festif : nuit bleu pétrole, or et corail. Titres avec empattements. */
+[data-theme="fete"] {
+  color-scheme: dark;
+  --fond: #12262E;
+  --surface: #1B343E;
+  --texte: #FFF6E6;
+  --texte-2: #C9D5D3;
+  --accent: #F2B544;
+  --accent-survol: #FFC964;
+  --accent-texte: #1A1A12;
+  --lien: #F7C565;
+  --doux: #244450;
+  --filet: #33535E;
+  --bord: #7C9BA5;
+  --halo: #EF7B63;
+  --panneau: #1C3A45;
+  --panneau-clair: #34606E;
+  --ombre: 3 10 14;
+  --erreur: #FFB4A8;
+  --succes: #8FDDB4;
+  --police-titre: Georgia, 'Times New Roman', serif;
+  --cadre-fond: #FFF8EC;
+  --cadre-texte: #12262E;
+  --cadre-texte-2: #51636A;
+  --cadre-accent: #E9A93A;
+  --cadre-nuit: #12262E;
+  --cadre-confettis: #EF7B63, #F2B544, #2E7D7A, #F5B9A6, #12262E, #F6D28C;
+  --cadre-decors: #F9DDA8, #F2B544, #F7B8A8, #EF7B63, #8FC1BD, #2E7D7A, #35606B, #1B343E;
+  --cadre-habits: #12262E, #EF7B63, #FFF6E6, #2E7D7A, #F2B544;
+}

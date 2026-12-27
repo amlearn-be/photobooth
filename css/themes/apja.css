@@ -1,0 +1,30 @@
+/* Charte APJA : 6.editions/identite/charte_apja.md. Le cyan pur sert aux surfaces, jamais au texte. */
+[data-theme="apja"] {
+  color-scheme: light;
+  --fond: #FFFFFF;
+  --surface: #FFFFFF;
+  --texte: #1F3340;
+  --texte-2: #4A606E;
+  --accent: #00BCDB;
+  --accent-survol: #00A3BF;
+  --accent-texte: #1F3340;
+  --lien: #00748A;
+  --doux: #E6F8FB;
+  --filet: #D8E8EC;
+  --bord: #78919B;
+  --halo: #00BCDB;
+  --panneau: #B9ECF5;
+  --panneau-clair: #E9FAFD;
+  --ombre: 31 51 64;
+  --erreur: #B3261E;
+  --succes: #1F7A4D;
+  --police-titre: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --cadre-fond: #FFFFFF;
+  --cadre-texte: #1F3340;
+  --cadre-texte-2: #4A606E;
+  --cadre-accent: #00BCDB;
+  --cadre-nuit: #1F3340;
+  --cadre-confettis: #00BCDB, #00748A, #7FDAEA, #1F3340, #A9E6F1, #00A3BF;
+  --cadre-decors: #DDF7FB, #9FE3EF, #E8F3F5, #BCD6DC, #CDF2F8, #7FDAEA, #4FCFE4, #00BCDB;
+  --cadre-habits: #00748A, #1F3340, #FFFFFF, #00BCDB, #4A606E;
+}
